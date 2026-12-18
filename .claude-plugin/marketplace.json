@@ -5,14 +5,14 @@
   },
   "metadata": {
     "description": "Local deterministic harness guard plugins for Claude Code.",
-    "version": "0.1.0"
+    "version": "0.2.0"
   },
   "plugins": [
     {
       "name": "astack-guard",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "source": "./guard",
-      "description": "Deterministic harness guards for Claude Code: compaction anti-amnesia, gated-action confirmation, and verification-after-edit."
+      "description": "Deterministic harness guards for Claude Code: compaction anti-amnesia, gated-action confirmation, verification-after-edit, opt-in protected files, and 500+ line context hygiene."
     }
   ]
 }

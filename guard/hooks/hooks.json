@@ -1,5 +1,5 @@
 {
-  "description": "aStack Guard: compaction anti-amnesia snapshots, gated-action confirmation prompts, and verification-after-edit stop gate.",
+  "description": "aStack Guard: compaction anti-amnesia snapshots, gated-action confirmation prompts, verification-after-edit stop gate, opt-in protected files, and 500+ line context hygiene.",
   "hooks": {
     "PreCompact": [
       {
@@ -32,6 +32,31 @@
             "type": "command",
             "command": "node \"${CLAUDE_PLUGIN_ROOT}/scripts/hook-gated-cmd.mjs\"",
             "timeout": 10
+          },
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/scripts/hook-read-hygiene.mjs\"",
+            "timeout": 5
+          }
+        ]
+      },
+      {
+        "matcher": "Read",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/scripts/hook-read-hygiene.mjs\"",
+            "timeout": 5
+          }
+        ]
+      },
+      {
+        "matcher": "Edit|Write|MultiEdit|NotebookEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/scripts/hook-locked-files.mjs\"",
+            "timeout": 5
           }
         ]
       }
