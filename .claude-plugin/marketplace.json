@@ -1,0 +1,18 @@
+{
+  "name": "local-guards",
+  "owner": {
+    "name": "local"
+  },
+  "metadata": {
+    "description": "Local deterministic harness guard plugins for Claude Code.",
+    "version": "0.1.0"
+  },
+  "plugins": [
+    {
+      "name": "astack-guard",
+      "version": "0.1.0",
+      "source": "./guard",
+      "description": "Deterministic harness guards for Claude Code: compaction anti-amnesia, gated-action confirmation, and verification-after-edit."
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+{
+  "name": "astack-guard",
+  "version": "0.1.0",
+  "description": "Deterministic harness guards for Claude Code: compaction anti-amnesia, gated-action confirmation, and verification-after-edit."
+}
