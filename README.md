@@ -1,5 +1,7 @@
 # aStack-guard
 
+<img width="1344" height="756" alt="astack guard" src="https://github.com/user-attachments/assets/2c6c7d20-bb58-4157-8e9e-118223312932" />
+
 A lightweight, cross-platform **Claude Code** plugin that stops long coding sessions from feeling like the model got "dumber."
 
 Built in plain Node.js (`.mjs`) with unit tests, fail-open safety defaults, and zero bloat.
