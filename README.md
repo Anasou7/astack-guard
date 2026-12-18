@@ -1,4 +1,4 @@
-# claude-guard
+# aStack-guard
 
 A lightweight, cross-platform **Claude Code** plugin that stops long coding sessions from feeling like the model got "dumber."
 
