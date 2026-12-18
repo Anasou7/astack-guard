@@ -6,6 +6,8 @@ A lightweight, cross-platform **Claude Code** plugin that stops long coding sess
 
 Built in plain Node.js (`.mjs`) with unit tests, fail-open safety defaults, and zero bloat.
 
+Read the bottom of the
+
 ---
 
 ## Why It Feels Like the Model Got "Dumber"
@@ -36,6 +38,60 @@ If you write *"never merge without asking"* or *"always test after editing"* in 
 `claude-guard` uses Claude Code's native hook system so these checks run **outside** the AI's context window—as fast, deterministic Node.js scripts that execute in milliseconds and still hold firm even deep into a messy session.
 
 ---
+
+## Check your setup and tidy up your repos first, don't expect this plugin to do miracles on its own.
+
+**Checking and fixing your setup** :
+
+> **Tip:** Run this in a fresh Claude Code session (and try `/insights` too for Anthropic's built-in 30-day overview).
+
+```text
+Audit all of my local Claude Code session transcripts in ~/.claude/projects/ (including any subagents/ folders).
+
+Strict constraint: Do NOT read raw .jsonl files directly into context. Instead, write a temporary Node.js or Python script to parse the transcripts and output a compact, aggregated summary (counts, top recurring patterns, and 2-3 short example snippets per pattern—no raw log dumps).
+
+Have the script extract and group the data by project and recency (last 7 days vs. older) across four signals:
+1. Compaction & context bloat: Which sessions compacted, how many times, and where huge file reads or tool outputs spiked token usage.
+2. Tool failures & retry loops: Failed edits, repeated failing commands, or loops where Claude chased the wrong root cause.
+3. User redirections & friction: Turns where I had to correct Claude, say "no / stop / revert / I didn't ask for that," or restate an earlier constraint.
+4. Silent overrides & shortcuts: Edits outside the requested scope, untested code handed back, or risky commands run without asking.
+
+Analyze the distilled output and give me a blunt, evidence-backed report split into:
+- Global patterns (2+ projects): Habits that follow me across repos.
+- Project-specific outliers (1 project): Issues isolated to a single codebase.
+
+Within each, separate:
+- Where Claude failed: Recurring model or harness failure modes, with session IDs and brief examples.
+- Where I failed: Recurring habits in my own prompts or workflow (vague scope, letting sessions drag on too long, missing constraints, unclear acceptance criteria).
+
+For every recurring pattern, recommend the right fix in one of three buckets:
+1. Deterministic hook (enforce outside the context window—best for hard rules Claude keeps ignoring)
+2. CLAUDE.md / rule tweak (only when a hook can't catch it)
+3. Workflow / prompt habit change (something I need to change in how I work)
+
+Delete the temporary parser script when finished. Do not modify any project files, CLAUDE.md, or settings—just give me the report.
+```
+
+## Tidy up your repos
+
+> **Tip:** Run this in a fresh Claude Code session before installing or testing `claude-guard` on a noisy codebase.
+
+```text
+Clean up this repo: remove dead code, unused files, and unused dependencies. Nothing that changes behavior.
+
+Rules:
+- Work on a new branch off the current one; don't touch the original, and don't push or merge.
+- Run the build and tests before starting and after each change; undo any change that breaks them.
+- Commit unused files, dead code, and unused dependencies separately.
+- Anything that only looks unused (loaded at runtime by name, entry points, public exports, referenced only from config) — list it, don't delete it.
+- Ask before installing any detection tool.
+
+End with a report of what was removed and how to undo it.
+```
+
+**My other skills targets one of the sneakiest sources of context rot in AI-assisted repos: stale markdown work-records. (old specs, plans, handoffs, audits, and leftover superpowers ledgers)** :
+
+https://github.com/Anasou7/aStack-docs-cleanup
 
 ## How the 5 Gates Fix It (In Plain English)
 
