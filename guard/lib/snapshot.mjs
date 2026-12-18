@@ -81,10 +81,10 @@ export function readMistakesFile(cwd, maxChars = MISTAKES_MAX_CHARS) {
 }
 
 const COMPACT_INVARIANTS = [
-  '- Gated actions (merge, push, deploy, migration apply, live data deletion, release switch, non-lockfile download, paid run) require explicit user-in-chat approval for that exact action. A start/build "go" never covers a merge.',
-  '- Never silently change an approved requirement, spec, or architecture; surface conflicts and wait for explicit approval.',
-  '- Minimal scope: no adjacent refactors or speculative changes; executors leave changes uncommitted (final reviewer commits).',
-  '- Verification: after the last change to any code or shell script, run a test, build, or the script itself before handing back; report passed / failed / not run with measured output.',
+  '- Irreversible or outward-facing actions (merge, push, deploy, migration apply, deleting live data, paid runs) need the user\'s explicit go in chat for that exact action; an earlier go for a task does not cover them.',
+  '- Do not silently change an approved requirement, spec, or architecture; surface the conflict and wait for the user.',
+  '- Keep scope minimal: no adjacent refactors or speculative changes.',
+  '- After the last change to any code or script, run a test, build, or the script itself before reporting done; report passed / failed / not run with measured output.',
 ].join('\n');
 
 function formatGitBlock(git) {

@@ -59,7 +59,7 @@ const MUST_PASS = [
   'git fetch origin',
   'git fetch https://github.com/org/repo.git',
   'git fetch git@github.com:org/repo.git',
-  'git -C C:\\Users\\itssi\\repo fetch origin',
+  'git -C C:\\Users\\me\\repo fetch origin',
   'git push --dry-run origin main',
   'git push -n origin main',
   'git clean -n',
@@ -109,28 +109,21 @@ test('hook-gated-cmd returns PreToolUse permissionDecision: ask for Bash and Pow
   assert.equal(safeOut, null);
 });
 
-test('hook-gated-cmd subprocess emits ask JSON, respects COUNCIL_CHILD=1, and fails open', () => {
+test('hook-gated-cmd subprocess emits ask JSON, and fails open', () => {
   const resAsk = spawnSync(process.execPath, [GATED_SCRIPT], {
     input: JSON.stringify({ tool_name: 'Bash', tool_input: { command: 'git push origin main' } }),
     encoding: 'utf8',
-    env: { ...process.env, COUNCIL_CHILD: '' },
+    env: { ...process.env },
   });
   assert.equal(resAsk.status, 0);
   const parsed = JSON.parse(resAsk.stdout);
   assert.equal(parsed.hookSpecificOutput.permissionDecision, 'ask');
 
-  const resChild = spawnSync(process.execPath, [GATED_SCRIPT], {
-    input: JSON.stringify({ tool_name: 'Bash', tool_input: { command: 'git push origin main' } }),
-    encoding: 'utf8',
-    env: { ...process.env, COUNCIL_CHILD: '1' },
-  });
-  assert.equal(resChild.status, 0);
-  assert.equal(resChild.stdout, '');
 
   const resBad = spawnSync(process.execPath, [GATED_SCRIPT], {
     input: '{{{bad',
     encoding: 'utf8',
-    env: { ...process.env, COUNCIL_CHILD: '' },
+    env: { ...process.env },
   });
   assert.equal(resBad.status, 0);
   assert.equal(resBad.stdout, '');

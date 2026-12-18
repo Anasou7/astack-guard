@@ -197,14 +197,14 @@ test('oversized MISTAKES.md is truncated and symlink escaping cwd is refused', (
   }
 });
 
-test('PreCompact and SessionStart[compact] subprocesses work end-to-end and respect COUNCIL_CHILD=1', () => {
+test('PreCompact and SessionStart[compact] subprocesses work end-to-end', () => {
   const env = makeTempEnv();
   try {
     const payload = JSON.stringify({ session_id: 'subproc-1', cwd: env.cwd, trigger: 'manual' });
     const res1 = spawnSync(process.execPath, [PRECOMPACT_SCRIPT], {
       input: payload,
       encoding: 'utf8',
-      env: { ...process.env, CLAUDE_PLUGIN_DATA: env.dataDir, COUNCIL_CHILD: '' },
+      env: { ...process.env, CLAUDE_PLUGIN_DATA: env.dataDir },
     });
     assert.equal(res1.status, 0);
     assert.equal(res1.stdout, '');
@@ -212,27 +212,19 @@ test('PreCompact and SessionStart[compact] subprocesses work end-to-end and resp
     const res2 = spawnSync(process.execPath, [RESUME_SCRIPT], {
       input: payload,
       encoding: 'utf8',
-      env: { ...process.env, CLAUDE_PLUGIN_DATA: env.dataDir, COUNCIL_CHILD: '' },
+      env: { ...process.env, CLAUDE_PLUGIN_DATA: env.dataDir },
     });
     assert.equal(res2.status, 0);
     const parsed = JSON.parse(res2.stdout);
     assert.equal(parsed.hookSpecificOutput.hookEventName, 'SessionStart');
     assert.match(parsed.hookSpecificOutput.additionalContext, /Branch: feature\/t3-5/);
 
-    // COUNCIL_CHILD=1 must exit silently.
-    const resChild = spawnSync(process.execPath, [RESUME_SCRIPT], {
-      input: payload,
-      encoding: 'utf8',
-      env: { ...process.env, CLAUDE_PLUGIN_DATA: env.dataDir, COUNCIL_CHILD: '1' },
-    });
-    assert.equal(resChild.status, 0);
-    assert.equal(resChild.stdout, '');
 
     // Malformed stdin must fail open (exit 0, empty stdout).
     const resBad = spawnSync(process.execPath, [RESUME_SCRIPT], {
       input: 'not-json',
       encoding: 'utf8',
-      env: { ...process.env, CLAUDE_PLUGIN_DATA: env.dataDir, COUNCIL_CHILD: '' },
+      env: { ...process.env, CLAUDE_PLUGIN_DATA: env.dataDir },
     });
     assert.equal(resBad.status, 0);
     assert.equal(resBad.stdout, '');

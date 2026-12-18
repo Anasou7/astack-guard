@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { Readable, Writable } from 'node:stream';
-import { isCouncilChild, validateSessionId, resolveDataDir, runHook } from '../lib/hookio.mjs';
+import { validateSessionId, resolveDataDir, runHook } from '../lib/hookio.mjs';
 
 function makeStream(text) {
   return Readable.from([Buffer.from(text, 'utf8')]);
@@ -17,12 +17,6 @@ function makeSink() {
   });
   return { stream, text: () => buf };
 }
-
-test('isCouncilChild only matches COUNCIL_CHILD=1', () => {
-  assert.equal(isCouncilChild({ COUNCIL_CHILD: '1' }), true);
-  assert.equal(isCouncilChild({ COUNCIL_CHILD: '0' }), false);
-  assert.equal(isCouncilChild({}), false);
-});
 
 test('validateSessionId accepts safe ids and rejects path traversal', () => {
   assert.equal(validateSessionId('sess_123-abc'), 'sess_123-abc');
@@ -68,16 +62,3 @@ test('runHook fails open when handler throws', async () => {
   assert.equal(process.exitCode, 0);
 });
 
-test('runHook exits silently when COUNCIL_CHILD=1', async () => {
-  const out = makeSink();
-  const err = makeSink();
-  let called = false;
-  await runHook(
-    'test-hook',
-    () => { called = true; return { decision: 'block' }; },
-    { env: { COUNCIL_CHILD: '1' }, stdin: makeStream('{}'), stdout: out.stream, stderr: err.stream },
-  );
-  assert.equal(called, false);
-  assert.equal(out.text(), '');
-  assert.equal(err.text(), '');
-});

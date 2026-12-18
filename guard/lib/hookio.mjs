@@ -5,10 +5,6 @@ import { fileURLToPath } from 'node:url';
 
 const SESSION_ID_RE = /^[A-Za-z0-9_-]{1,128}$/;
 
-export function isCouncilChild(env = process.env) {
-  return env?.COUNCIL_CHILD === '1';
-}
-
 export function validateSessionId(id) {
   if (typeof id !== 'string') return null;
   return SESSION_ID_RE.test(id) ? id : null;
@@ -46,7 +42,6 @@ export async function runHook(
   { env = process.env, stdin = process.stdin, stdout = process.stdout, stderr = process.stderr } = {},
 ) {
   try {
-    if (isCouncilChild(env)) return;
     const input = await readStdinJson(stdin);
     const dataDir = resolveDataDir(env);
     const output = await handler(input, { dataDir, env });

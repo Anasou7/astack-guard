@@ -171,7 +171,7 @@ test('Bash/PowerShell shell bypass guard catches unbounded cat/Get-Content and a
   }
 });
 
-test('hook-read-hygiene subprocess denies unbounded Read/cat, respects COUNCIL_CHILD=1, and fails open', () => {
+test('hook-read-hygiene subprocess denies unbounded Read/cat, and fails open', () => {
   const env = makeTempDir();
   try {
     const big = join(env.dir, 'big.ts');
@@ -180,7 +180,7 @@ test('hook-read-hygiene subprocess denies unbounded Read/cat, respects COUNCIL_C
     const resRead = spawnSync(process.execPath, [HYGIENE_SCRIPT], {
       input: JSON.stringify({ tool_name: 'Read', cwd: env.dir, tool_input: { file_path: big } }),
       encoding: 'utf8',
-      env: { ...process.env, COUNCIL_CHILD: '' },
+      env: { ...process.env },
     });
     assert.equal(resRead.status, 0);
     assert.equal(JSON.parse(resRead.stdout).hookSpecificOutput.permissionDecision, 'deny');
@@ -188,23 +188,16 @@ test('hook-read-hygiene subprocess denies unbounded Read/cat, respects COUNCIL_C
     const resBash = spawnSync(process.execPath, [HYGIENE_SCRIPT], {
       input: JSON.stringify({ tool_name: 'Bash', cwd: env.dir, tool_input: { command: 'cat big.ts' } }),
       encoding: 'utf8',
-      env: { ...process.env, COUNCIL_CHILD: '' },
+      env: { ...process.env },
     });
     assert.equal(resBash.status, 0);
     assert.equal(JSON.parse(resBash.stdout).hookSpecificOutput.permissionDecision, 'deny');
 
-    const resChild = spawnSync(process.execPath, [HYGIENE_SCRIPT], {
-      input: JSON.stringify({ tool_name: 'Read', cwd: env.dir, tool_input: { file_path: big } }),
-      encoding: 'utf8',
-      env: { ...process.env, COUNCIL_CHILD: '1' },
-    });
-    assert.equal(resChild.status, 0);
-    assert.equal(resChild.stdout, '');
 
     const resBad = spawnSync(process.execPath, [HYGIENE_SCRIPT], {
       input: 'not-json',
       encoding: 'utf8',
-      env: { ...process.env, COUNCIL_CHILD: '' },
+      env: { ...process.env },
     });
     assert.equal(resBad.status, 0);
     assert.equal(resBad.stdout, '');

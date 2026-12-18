@@ -150,7 +150,7 @@ test('symlinked .claude/locked-files.txt pointing outside cwd is refused safely'
   }
 });
 
-test('hook-locked-files subprocess emits ask JSON, respects COUNCIL_CHILD=1, and fails open', () => {
+test('hook-locked-files subprocess emits ask JSON, and fails open', () => {
   const repo = makeRepo({ lockContent: 'migrations/**\n' });
   try {
     const payload = JSON.stringify({
@@ -162,23 +162,16 @@ test('hook-locked-files subprocess emits ask JSON, respects COUNCIL_CHILD=1, and
     const resAsk = spawnSync(process.execPath, [LOCKED_SCRIPT], {
       input: payload,
       encoding: 'utf8',
-      env: { ...process.env, COUNCIL_CHILD: '' },
+      env: { ...process.env },
     });
     assert.equal(resAsk.status, 0);
     assert.equal(JSON.parse(resAsk.stdout).hookSpecificOutput.permissionDecision, 'ask');
 
-    const resChild = spawnSync(process.execPath, [LOCKED_SCRIPT], {
-      input: payload,
-      encoding: 'utf8',
-      env: { ...process.env, COUNCIL_CHILD: '1' },
-    });
-    assert.equal(resChild.status, 0);
-    assert.equal(resChild.stdout, '');
 
     const resBad = spawnSync(process.execPath, [LOCKED_SCRIPT], {
       input: '{bad json',
       encoding: 'utf8',
-      env: { ...process.env, COUNCIL_CHILD: '' },
+      env: { ...process.env },
     });
     assert.equal(resBad.status, 0);
     assert.equal(resBad.stdout, '');

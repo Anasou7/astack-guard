@@ -1,7 +1,7 @@
 {
   "name": "local-guards",
   "owner": {
-    "name": "local"
+    "name": "astack-guard contributors"
   },
   "metadata": {
     "description": "Local deterministic harness guard plugins for Claude Code.",

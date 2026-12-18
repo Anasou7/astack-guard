@@ -185,7 +185,7 @@ test('Stop hook allows stop on stop_hook_active, Q&A, plan-only, doc-only, faile
   }
 });
 
-test('hook-verify-stop subprocess blocks unverified edit, respects COUNCIL_CHILD=1, and fails open', () => {
+test('hook-verify-stop subprocess blocks unverified edit, and fails open', () => {
   const t = makeTranscript([
     userPrompt('Fix app.js'),
     toolUse('e1', 'Edit', { file_path: 'E:\\Repo\\app.js' }),
@@ -197,24 +197,17 @@ test('hook-verify-stop subprocess blocks unverified edit, respects COUNCIL_CHILD
     const resBlock = spawnSync(process.execPath, [STOP_SCRIPT], {
       input: payload,
       encoding: 'utf8',
-      env: { ...process.env, COUNCIL_CHILD: '' },
+      env: { ...process.env },
     });
     assert.equal(resBlock.status, 0);
     const parsed = JSON.parse(resBlock.stdout);
     assert.equal(parsed.decision, 'block');
 
-    const resChild = spawnSync(process.execPath, [STOP_SCRIPT], {
-      input: payload,
-      encoding: 'utf8',
-      env: { ...process.env, COUNCIL_CHILD: '1' },
-    });
-    assert.equal(resChild.status, 0);
-    assert.equal(resChild.stdout, '');
 
     const resBad = spawnSync(process.execPath, [STOP_SCRIPT], {
       input: 'invalid-json',
       encoding: 'utf8',
-      env: { ...process.env, COUNCIL_CHILD: '' },
+      env: { ...process.env },
     });
     assert.equal(resBad.status, 0);
     assert.equal(resBad.stdout, '');
