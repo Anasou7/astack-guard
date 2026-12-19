@@ -209,3 +209,32 @@ export function resolveSafeChildPath(filePath, cwd) {
 
   return abs;
 }
+
+// Most recent assistant text in the current turn that precedes the given tool_use
+// (or the end of the transcript when the tool_use is not written yet).
+export function assistantTextBeforeToolUse(entries, toolUseId) {
+  let end = entries.length;
+  let endBlockLimit = 0;
+  if (typeof toolUseId === 'string' && toolUseId) {
+    for (let i = entries.length - 1; i >= 0; i--) {
+      const idx = blocks(entries[i]).findIndex((b) => b?.type === 'tool_use' && b.id === toolUseId);
+      if (idx !== -1) {
+        end = i;
+        endBlockLimit = idx;
+        break;
+      }
+    }
+  }
+  const start = lastPromptIndex(entries, end) + 1;
+  for (let i = end; i >= start; i--) {
+    const entry = entries[i];
+    if (entry?.type !== 'assistant') continue;
+    const all = blocks(entry);
+    const list = i === end ? all.slice(0, endBlockLimit) : all;
+    for (let j = list.length - 1; j >= 0; j--) {
+      const b = list[j];
+      if (b?.type === 'text' && typeof b.text === 'string' && b.text.trim()) return b.text.trim();
+    }
+  }
+  return null;
+}

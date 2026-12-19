@@ -1,6 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
+import { mkdtempSync, writeFileSync, rmSync } from 'node:fs';
+import { join } from 'node:path';
+import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { classifyCommand } from '../lib/gated-commands.mjs';
 import { handle } from '../scripts/hook-gated-cmd.mjs';
@@ -127,4 +130,85 @@ test('hook-gated-cmd subprocess emits ask JSON, and fails open', () => {
   });
   assert.equal(resBad.status, 0);
   assert.equal(resBad.stdout, '');
+});
+
+const human = (text) => ({ type: 'user', origin: { kind: 'human' }, message: { role: 'user', content: text } });
+const said = (text) => ({ type: 'assistant', message: { role: 'assistant', content: [{ type: 'text', text }] } });
+const callTool = (id, command) => ({
+  type: 'assistant',
+  message: { role: 'assistant', content: [{ type: 'tool_use', id, name: 'Bash', input: { command } }] },
+});
+
+test('ask reason includes the Bash description and Claude\'s message before the tool call', () => {
+  const entries = [
+    human('old prompt'),
+    said('Old text from an earlier turn.'),
+    human('Publish the branch'),
+    said('Pushing the branch so the PR can be opened.'),
+    callTool('t1', 'git push origin feat'),
+    said('Text after the call must not be used.'),
+  ];
+  const out = handle(
+    {
+      tool_name: 'Bash',
+      tool_use_id: 't1',
+      transcript_path: 'x',
+      tool_input: { command: 'git push origin feat', description: 'Push feat branch to origin' },
+    },
+    { loadTranscript: () => entries },
+  );
+  const reason = out.hookSpecificOutput.permissionDecisionReason;
+  assert.match(reason, /gated action \(git-push/);
+  assert.match(reason, /What Claude says this command does: Push feat branch to origin/);
+  assert.match(reason, /Claude's last message before this command: "Pushing the branch so the PR can be opened\."/);
+  assert.doesNotMatch(reason, /Old text|after the call/);
+});
+
+test('ask reason falls back to latest text in the turn when tool_use is not in the transcript yet', () => {
+  const entries = [human('old'), said('stale'), human('go'), said('Merging feature into main as approved.')];
+  const reason = handle(
+    { tool_name: 'Bash', tool_use_id: 'missing', tool_input: { command: 'git merge feature' } },
+    { loadTranscript: () => entries },
+  ).hookSpecificOutput.permissionDecisionReason;
+  assert.match(reason, /"Merging feature into main as approved\."/);
+  assert.doesNotMatch(reason, /What Claude says/);
+});
+
+test('ask reason says no reason was given when there is no description or text this turn', () => {
+  const entries = [human('old'), said('stale from earlier turn'), human('do it'), callTool('t9', 'git push')];
+  const reason = handle(
+    { tool_name: 'Bash', tool_use_id: 't9', tool_input: { command: 'git push' } },
+    { loadTranscript: () => entries },
+  ).hookSpecificOutput.permissionDecisionReason;
+  assert.match(reason, /Claude gave no reason for this command/);
+  assert.doesNotMatch(reason, /stale/);
+});
+
+test('ask reason clips long text and survives a transcript loader that throws', () => {
+  const long = 'word '.repeat(400);
+  const reason = handle(
+    { tool_name: 'Bash', tool_input: { command: 'git push', description: long } },
+    { loadTranscript: () => { throw new Error('boom'); } },
+  ).hookSpecificOutput.permissionDecisionReason;
+  const line = reason.split('\n').find((l) => l.startsWith('What Claude says'));
+  assert.ok(line.length <= 'What Claude says this command does: '.length + 300);
+  assert.match(line, /…$/);
+});
+
+test('hook-gated-cmd subprocess reads the real transcript file for the reason', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'astack-guard-gated-'));
+  try {
+    const file = join(dir, 't.jsonl');
+    const entries = [human('ship it'), said('Pushing so CI runs on the fix.'), callTool('t2', 'git push')];
+    writeFileSync(file, entries.map((e) => JSON.stringify(e)).join('\n') + '\n', 'utf8');
+    const res = spawnSync(process.execPath, [GATED_SCRIPT], {
+      input: JSON.stringify({ tool_name: 'Bash', tool_use_id: 't2', transcript_path: file, tool_input: { command: 'git push' } }),
+      encoding: 'utf8',
+      env: { ...process.env },
+    });
+    assert.equal(res.status, 0);
+    assert.match(JSON.parse(res.stdout).hookSpecificOutput.permissionDecisionReason, /Pushing so CI runs on the fix\./);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });
