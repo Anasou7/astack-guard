@@ -1,5 +1,5 @@
 {
-  "description": "aStack Guard: compaction anti-amnesia snapshots, gated-action confirmation prompts, verification-after-edit stop gate, opt-in protected files, and 500+ line context hygiene.",
+  "description": "aStack Guard: compaction anti-amnesia snapshots, gated-action confirmation prompts, verification-after-edit stop gate, opt-in protected files, 500+ line context hygiene, and code-search routing.",
   "hooks": {
     "PreCompact": [
       {
@@ -56,6 +56,16 @@
           {
             "type": "command",
             "command": "node \"${CLAUDE_PLUGIN_ROOT}/scripts/hook-locked-files.mjs\"",
+            "timeout": 5
+          }
+        ]
+      },
+      {
+        "matcher": "^(Grep|Bash|PowerShell|Agent|mcp__serena__.*)$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/scripts/hook-search-routing.mjs\"",
             "timeout": 5
           }
         ]

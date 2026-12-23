@@ -148,7 +148,7 @@ function stripHeredocs(input) {
 }
 
 // Split raw command into pipeline chains (on unquoted ; && || & newlines), then split each chain on unquoted |.
-function splitPipelineChains(rawCommand) {
+export function splitPipelineChains(rawCommand) {
   const cleaned = stripHeredocs(rawCommand);
   const chains = [];
   let buf = '';
@@ -201,7 +201,7 @@ function splitPipelineChains(rawCommand) {
   return chains;
 }
 
-function splitPipes(chain) {
+export function splitPipes(chain) {
   const stages = [];
   let buf = '';
   let inSingle = false;
@@ -257,7 +257,7 @@ function normalizeBin(tokenValue) {
   return base.replace(/\.(exe|cmd|bat|ps1)$/, '');
 }
 
-function extractStageCommand(stage) {
+export function extractStageCommand(stage) {
   const raw = tokenizeSegment(stage);
   let i = 0;
   while (i < raw.length) {

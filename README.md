@@ -93,7 +93,7 @@ End with a report of what was removed and how to undo it.
 
 https://github.com/Anasou7/aStack-docs-cleanup
 
-## How the 5 Gates Fix It (In Plain English)
+## How the 6 Gates Fix It (In Plain English)
 
 ### v0.1.0 — The Three Core Transition Guards
 
@@ -125,6 +125,31 @@ https://github.com/Anasou7/aStack-docs-cleanup
 - **The problem:** Even when you ask for a tiny fix, models love to "helpfully" clean up or refactor adjacent files you didn't want touched.
 - **The fix:** Strictly opt-in. If a repo has a `.claude/locked-files.txt` (supports globs like `migrations/**` and `#` comments), any attempt by Claude to edit a matching file triggers a one-click confirmation prompt (`permissionDecision: "ask"`).
 - **Zero overhead when unused:** If a repo doesn't have `.claude/locked-files.txt`, this gate does nothing.
+
+---
+
+### Code Search Routing (optional)
+
+#### 6. The Search Router (`PreToolUse` on `Grep|Bash|PowerShell|Agent` and Serena's tools)
+- **The problem:** Broad code searches fill the main chat with matches it needs only once. And when a code-aware tool like [Serena](https://github.com/oraios/serena) is available, Claude still tends to reach for plain text search.
+- **The fix, in the main chat:** The first three multi-file searches for each message pass. The fourth is blocked once, and Claude is told to hand the question to a Haiku `Explore` subagent that searches in its own context.
+- **The fix, inside `Explore`:** The first text search for something that looks like a code symbol is blocked once and pointed to Serena's symbol lookup.
+- **Never a dead end:** Each block fires once and then lets the same search through, so work continues if Serena is down. Single-file searches and output filters such as `npm test | grep fail` don't count.
+- **Off until you set it up:** This gate does nothing unless `~/.claude/agents/Explore.md` exists and lists a `serena` server. Delete that file to turn it off.
+
+**Setup**
+
+1. Install Serena: `uv tool install -p 3.13 serena-agent==2.1.0`, then run `serena init`.
+2. **Don't skip this one.** In `~/.serena/serena_config.yml`, limit Serena to its lookup tools. The `tools:` line in `Explore.md` does not do this by itself: without the setting, the subagent also gets Serena's editing tools.
+   ```yaml
+   fixed_tools: [find_symbol, find_referencing_symbols, find_declaration, find_implementations, get_symbols_overview]
+   ```
+3. Copy `guard/setup/Explore.md` to `~/.claude/agents/Explore.md`. It replaces Claude Code's built-in `Explore` agent.
+4. Start a new chat.
+
+**Known limits:** Serena covers only a project's main language unless you enable others. In JavaScript and TypeScript projects without a `tsconfig.json` or `jsconfig.json`, its caller search can come back empty with no error. `Explore.md` tells the agent to confirm empty results with a text search.
+
+Blocks, hand-offs and Serena calls are logged to `search-routing/log.jsonl` in the plugin's data folder, without search text or file paths.
 
 ---
 
